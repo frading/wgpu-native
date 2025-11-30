@@ -16,6 +16,7 @@ typedef enum WGPUNativeSType {
     WGPUSType_SurfaceConfigurationExtras = 0x0003000A,
     WGPUSType_SurfaceSourceSwapChainPanel = 0x0003000B,
     WGPUSType_PrimitiveStateExtras = 0x0003000C,
+    WGPUSType_SurfaceSourceWebCanvasId = 0x0003000D,
     WGPUNativeSType_Force32 = 0x7FFFFFFF
 } WGPUNativeSType;
 
@@ -282,6 +283,21 @@ typedef struct WGPUPrimitiveStateExtras {
     WGPUPolygonMode polygonMode;
     WGPUBool conservative;
 } WGPUPrimitiveStateExtras WGPU_STRUCTURE_ATTRIBUTE;
+
+/**
+* Chained in @ref WGPUSurfaceDescriptor to make a @ref WGPUSurface wrapping a web canvas element.
+* The canvas is identified by its data-raw-handle attribute value (an integer ID).
+* In JavaScript, set the canvas attribute: canvas.setAttribute("data-raw-handle", id);
+* Then pass the same ID here. wgpu will look up the canvas via query selector.
+*/
+typedef struct WGPUSurfaceSourceWebCanvasId {
+    WGPUChainedStruct chain;
+    /**
+    * The ID that matches the data-raw-handle attribute on the canvas element.
+    * wgpu will look up the canvas using: document.querySelector('canvas[data-raw-handle="ID"]')
+    */
+    uint32_t id;
+} WGPUSurfaceSourceWebCanvasId WGPU_STRUCTURE_ATTRIBUTE;
 
 typedef void (*WGPULogCallback)(WGPULogLevel level, WGPUStringView message, void * userdata);
 

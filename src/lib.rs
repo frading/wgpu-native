@@ -2650,7 +2650,8 @@ pub unsafe extern "C" fn wgpuInstanceCreateSurface(
             WGPUSType_SurfaceSourceWaylandSurface => native::WGPUSurfaceSourceWaylandSurface,
             WGPUSType_SurfaceSourceMetalLayer => native::WGPUSurfaceSourceMetalLayer,
             WGPUSType_SurfaceSourceAndroidNativeWindow => native::WGPUSurfaceSourceAndroidNativeWindow,
-            WGPUSType_SurfaceSourceSwapChainPanel => native::WGPUSurfaceSourceSwapChainPanel)
+            WGPUSType_SurfaceSourceSwapChainPanel => native::WGPUSurfaceSourceSwapChainPanel,
+            WGPUSType_SurfaceSourceWebCanvasId => native::WGPUSurfaceSourceWebCanvasId)
     );
 
     let surface_id = match create_surface_params {
@@ -2670,6 +2671,20 @@ pub unsafe extern "C" fn wgpuInstanceCreateSurface(
         #[cfg(all(target_os = "windows", feature = "dx12"))]
         CreateSurfaceParams::SwapChainPanel(panel) => {
             match context.instance_create_surface_from_swap_chain_panel(panel, None) {
+                Ok(surface_id) => surface_id,
+                Err(cause) => handle_error_fatal(cause, "wgpuInstanceCreateSurface"),
+            }
+        }
+        #[cfg(target_family = "wasm")]
+        CreateSurfaceParams::WebCanvasId(id) => {
+            // Use RawWindowHandle::Web which looks up canvas by data-raw-handle attribute
+            let display_handle = raw_window_handle::WebDisplayHandle::new();
+            let window_handle = raw_window_handle::WebWindowHandle::new(id);
+            match context.instance_create_surface(
+                raw_window_handle::RawDisplayHandle::Web(display_handle),
+                raw_window_handle::RawWindowHandle::Web(window_handle),
+                None,
+            ) {
                 Ok(surface_id) => surface_id,
                 Err(cause) => handle_error_fatal(cause, "wgpuInstanceCreateSurface"),
             }

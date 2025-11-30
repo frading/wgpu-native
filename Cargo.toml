@@ -56,6 +56,9 @@ vulkan = ["wgc/vulkan"]
 ## Enables the OpenGL/GLES backend on Windows, Linux, Android.
 gles = ["wgc/gles"]
 
+## Enables the WebGL backend for wasm targets (browser)
+webgl = ["wgc/webgl", "wgt/web"]
+
 ## Enables the Vulkan backend on macOS & iOS.
 vulkan-portability = ["wgc/vulkan"]
 
